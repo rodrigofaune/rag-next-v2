@@ -1,0 +1,15 @@
+
+[project]
+name = "rag-chat-v2"
+version = "0.1.0"
+description = ""
+authors = []
+dependencies = [
+    "google-adk",
+    "python-dotenv",
+]
+
+requires-python = ">=3.12"
+
+[tool.adk.api_server]
+app = "server_v2:app"
