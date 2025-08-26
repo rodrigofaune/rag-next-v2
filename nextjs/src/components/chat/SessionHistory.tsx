@@ -83,15 +83,15 @@ export function SessionHistoryPlaceholder({
   }
 
   return (
-    <div className="flex items-center justify-center py-8 text-slate-500">
+    <div className="flex items-center justify-center py-8 text-gray-500">
       <div className="flex items-center gap-3">
         <MessageCircle className="h-5 w-5" />
         <div className="flex flex-col">
           <span className="text-sm font-medium">
-            No conversation history found
+            No se encontró historial de conversación
           </span>
           <span className="text-xs opacity-70">
-            This session is ready for new messages
+            Esta sesión está lista para nuevos mensajes
           </span>
         </div>
       </div>

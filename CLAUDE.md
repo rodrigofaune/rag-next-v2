@@ -41,21 +41,23 @@ nextjs/
 ### Backend (`/app/`)
 ```
 app/
-├── api/                         # FastAPI application layer
-│   ├── routes/                  # Organized API routes
-│   │   ├── chat.py              # Chat endpoints
-│   │   ├── sessions.py          # Session management
-│   │   └── health.py            # Health checks
-│   ├── models.py                # Pydantic models
-│   └── app.py                   # FastAPI app factory
-├── rag_agent/                   # RAG agent package (consolidated)
-│   └── agent.py                 # Single agent implementation with Built-in Planner
+├── agent.py                     # Single ADK agent implementation with Built-in Planner
 ├── config.py                    # Configuration management with auto-detection
-├── server_v2.py                 # Modern server entry point
-└── agent_engine_app.py          # Agent Engine deployment script
+├── tools/                       # RAG agent tools package
+│   ├── add_data.py              # Add data to corpus
+│   ├── bulk_upload_drive.py     # Bulk Google Drive upload
+│   ├── create_corpus.py         # Create new corpus
+│   ├── delete_corpus.py         # Delete corpus
+│   ├── delete_document.py       # Delete document from corpus
+│   ├── get_corpus_info.py       # Get corpus information
+│   ├── list_corpora.py          # List all corpora
+│   ├── rag_query.py             # RAG query functionality
+│   └── utils.py                 # Utility functions
+├── requirements.txt             # Python dependencies
+└── __init__.py                  # Package initialization
 ```
 
-**Tech Stack**: Python 3.12+, UV package manager, FastAPI, Google ADK, Vertex AI, Built-in Planner
+**Tech Stack**: Python 3.12+, UV package manager, Google ADK, Vertex AI, Built-in Planner
 
 ## 🚀 Quick Start
 
@@ -89,7 +91,7 @@ make test
 ```bash
 # UV will automatically manage virtual environment
 uv sync
-uv run adk api_server app --allow_origins="*"
+uv run adk api_server app
 ```
 
 **Frontend**:
@@ -199,19 +201,24 @@ Configuration is managed in `app/config.py` with intelligent environment detecti
 ```python
 # Consolidated agent with Built-in Planner
 root_agent = LlmAgent(
-    name=config.internal_agent_name,
-    model=config.model,
+    name="RagAgent",
+    model="gemini-2.5-flash",
     planner=BuiltInPlanner(
         thinking_config=genai_types.ThinkingConfig(include_thoughts=True)
     ),
-    instruction="Intelligent RAG assistant with strategic approach..."
+    tools=[
+        rag_query, list_corpora, create_corpus, add_data, 
+        get_corpus_info, delete_corpus, delete_document, bulk_upload_drive
+    ],
+    instruction="Intelligent Vertex AI RAG Agent with strategic planning capabilities"
 )
 ```
 
 **Key Features**:
-- ✅ **Single Agent File**: Consolidated implementation in `app/rag_agent/agent.py`
+- ✅ **Single Agent File**: Consolidated implementation in `app/agent.py`
 - ✅ **Intelligent Planning**: Built-in Planner handles query understanding and execution
 - ✅ **Strategic RAG Approach**: Document retrieval → synthesis → structured responses
+- ✅ **Modular Tools**: 8 specialized RAG tools in `app/tools/`
 - ✅ **Auto-Configuration**: Environment detection and Vertex AI auto-setup
 - ✅ **Deployment Flexibility**: Works across local, Agent Engine, and Cloud Run
 
@@ -220,17 +227,15 @@ root_agent = LlmAgent(
 ### Key Files and Their Purposes
 
 #### Frontend
-- `nextjs/src/features/chat/components/ChatInterface.tsx` - Main chat component
-- `nextjs/src/services/api/handlers/` - Environment-specific API handlers
-- `nextjs/src/shared/config/environment.ts` - Environment detection logic
+- `nextjs/src/components/chat/` - Chat UI components (13 components)
+- `nextjs/src/hooks/` - React hooks (useBackendHealth, useMessages, useSession, useStreaming)
+- `nextjs/src/lib/handlers/` - Environment-specific API handlers
 - `nextjs/src/types/index.ts` - TypeScript type definitions
 
 #### Backend  
-- `app/server_v2.py` - Modern FastAPI server with uvicorn auto-reload
-- `app/api/app.py` - FastAPI application factory with CORS and routes
-- `app/rag_agent/agent.py` - Single consolidated ADK agent with Built-in Planner
+- `app/agent.py` - Single consolidated ADK agent with Built-in Planner
 - `app/config.py` - Smart configuration with environment auto-detection
-- `app/agent_engine_app.py` - Agent Engine deployment automation
+- `app/tools/` - RAG agent tools package (8 specialized tools)
 
 #### Development
 - `Makefile` - Streamlined workflow with UV integration
@@ -239,37 +244,22 @@ root_agent = LlmAgent(
 
 ## 🔄 API Endpoints
 
-### Chat API
+### ADK Agent API
 ```bash
-POST /chat                        # Simple chat endpoint
-POST /run_sse                     # ADK-compatible SSE endpoint
+POST /run_sse                     # ADK-compatible SSE endpoint (primary)
 ```
 
-### Session Management
-```bash  
-GET  /apps/rag_agent/users/{user_id}/sessions/{session_id}  # Get session
-POST /apps/rag_agent/users/{user_id}/sessions/{session_id}  # Post to session
-DELETE /apps/rag_agent/users/{user_id}/sessions/{session_id} # Delete session
-GET  /sessions                    # List all sessions
-```
-
-### System Endpoints
+### Frontend API Routes
 ```bash
-GET  /health                      # Health check
-GET  /                            # Basic status
-```
-
-### Debug Endpoints (Development)
-```bash
-POST /debug/request               # Debug request data
-POST /debug/raw                   # Debug raw request
+GET  /api/health                  # Backend health check
+POST /api/run_sse                 # Frontend proxy to ADK agent
 ```
 
 ## 🎨 Frontend Features
 
 ### Modern React Patterns
-- **Custom Hooks**: `useChatMessages`, `useChatSession`, `useStreamingApi`
-- **Component Architecture**: Feature-based organization (7 chat components)
+- **Custom Hooks**: `useBackendHealth`, `useMessages`, `useSession`, `useStreaming`
+- **Component Architecture**: Feature-based organization (13+ chat components)
 - **Radix UI Integration**: Accessible, unstyled components with proper styling
 - **Type Safety**: Comprehensive TypeScript with strict configuration
 - **Streaming**: Advanced SSE implementation with proper error handling
@@ -417,12 +407,12 @@ cd nextjs && rm -rf node_modules package-lock.json && npm install
 4. **Dependencies**: Ensure `uv sync` and `npm install` completed successfully
 
 ### Project Structure Navigation
-- **Frontend Features**: `/nextjs/src/features/chat/` - All chat-related components and hooks
-- **API Routes**: `/app/api/routes/` - Organized FastAPI endpoints
-- **Agent Logic**: `/app/rag_agent/agent.py` - Single consolidated agent
+- **Frontend Components**: `/nextjs/src/components/chat/` - All chat-related components and hooks
+- **Agent Logic**: `/app/agent.py` - Single consolidated ADK agent
+- **RAG Tools**: `/app/tools/` - Specialized RAG functionality tools
 - **Configuration**: `/app/config.py` - Smart environment detection
 
 ### Community & Support
-- **Code Organization**: Follow the feature-based architecture in `/src/features/`
-- **API Integration**: Reference environment-specific handlers in `/services/api/handlers/`
+- **Code Organization**: Follow the component-based architecture in `/src/components/`
+- **API Integration**: Reference environment-specific handlers in `/lib/handlers/`
 - **Best Practices**: Use the Makefile commands for consistent workflows

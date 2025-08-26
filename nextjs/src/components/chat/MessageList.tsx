@@ -33,9 +33,9 @@ export function MessageList({
       <ScrollArea ref={scrollAreaRef} className="flex-1 px-4 py-6">
         <div className="flex items-center justify-center h-full">
           <div className="text-center space-y-3">
-            <div className="text-slate-500 text-lg">💬</div>
-            <p className="text-slate-400 text-sm">
-              No messages yet. Start a conversation!
+            <div className="text-gray-500 text-lg">💬</div>
+            <p className="text-gray-600 text-sm">
+              No hay mensajes aún. ¡Inicia una conversación!
             </p>
           </div>
         </div>
@@ -70,7 +70,7 @@ export function MessageList({
                 <div className="flex items-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin text-emerald-400" />
                   <span className="text-sm text-slate-400">
-                    Planning your goal...
+                    Buscando Información...
                   </span>
                 </div>
               </div>
