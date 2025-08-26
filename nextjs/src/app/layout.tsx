@@ -1,26 +1,41 @@
-import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-// import './globals.css';
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+});
 
 export const metadata: Metadata = {
-  title: 'RAG Chat v2',
-  description: 'Modern RAG Chat Interface built with Next.js, React 19, and TypeScript',
-  keywords: ['AI', 'Chat', 'RAG', 'Assistant'],
-  authors: [{ name: 'RAG Chat Team' }],
-  viewport: 'width=device-width, initial-scale=1',
+  title: "AI Agent Chat",
+  description: "Chat with AI agents powered by Google Gemini",
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
-}) {
+}): React.JSX.Element {
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.className} antialiased bg-slate-900 text-slate-100 h-full`}>
-        <div id="root" className="h-full">{children}</div>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${inter.variable} font-sans antialiased`}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <div className="relative flex min-h-screen flex-col">
+            <main className="flex-1">{children}</main>
+          </div>
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

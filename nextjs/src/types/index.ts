@@ -1,134 +1,127 @@
-// Core application types
-export interface ChatMessage {
-  id: string;
-  type: 'user' | 'assistant' | 'system';
+export type DisplayData = string | null;
+
+// Core message types for single-agent chat
+export interface Message {
+  type: "human" | "ai";
   content: string;
-  timestamp: number;
-  isStreaming?: boolean;
-  metadata?: Record<string, any>;
+  id: string;
+  timestamp: Date;
 }
 
+// Goal planning types
+export interface Goal {
+  id: string;
+  title: string;
+  description: string;
+  status: "pending" | "in_progress" | "completed" | "cancelled";
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Task {
+  id: string;
+  goalId: string;
+  title: string;
+  description: string;
+  status: "pending" | "in_progress" | "completed" | "cancelled";
+  priority: "low" | "medium" | "high";
+  dependencies: string[]; // Task IDs that must be completed first
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface SubTask {
+  id: string;
+  taskId: string;
+  title: string;
+  description: string;
+  status: "pending" | "in_progress" | "completed" | "cancelled";
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// Single agent response types
+export interface AgentMessage {
+  parts: { text: string }[];
+  role: string;
+}
+
+export interface AgentResponse {
+  content: AgentMessage;
+  usageMetadata: {
+    candidatesTokenCount: number;
+    promptTokenCount: number;
+    totalTokenCount: number;
+  };
+  planningData?: {
+    goal?: Goal;
+    tasks?: Task[];
+    subTasks?: SubTask[];
+    currentPhase?:
+      | "analysis"
+      | "planning"
+      | "breakdown"
+      | "execution"
+      | "review";
+  };
+}
+
+// Timeline event types for goal planning
+export interface TimelineEvent {
+  id: string;
+  type:
+    | "goal_created"
+    | "task_created"
+    | "task_completed"
+    | "goal_completed"
+    | "planning_started"
+    | "planning_completed";
+  title: string;
+  description: string;
+  timestamp: Date;
+  relatedId?: string; // ID of related goal, task, or subtask
+  metadata?: Record<string, unknown>;
+}
+
+// SSE event types for streaming
+export interface SSEEvent {
+  event: string;
+  data: string;
+}
+
+export interface ProcessedEvent {
+  type: "text" | "planning" | "goal" | "task" | "status" | "error";
+  content: string;
+  timestamp: Date;
+  metadata?: Record<string, unknown>;
+}
+
+// Chat session types
 export interface ChatSession {
   id: string;
   userId: string;
-  appName: string;
-  state: Record<string, any>;
-  createdAt: number;
-  updatedAt: number;
+  goal?: Goal;
+  tasks: Task[];
+  subTasks: SubTask[];
+  messages: Message[];
+  timeline: TimelineEvent[];
+  createdAt: Date;
+  updatedAt: Date;
 }
 
-export interface ApiRequestData {
-  app_name: string;
-  user_id: string;
-  session_id: string;
-  new_message: {
-    role: 'user' | 'assistant' | 'system';
-    parts: Array<{ text: string }>;
-  };
-  streaming: boolean;
+// API response types
+export type ApiResponse<T> =
+  | { success: true; data: T }
+  | { success: false; error: string };
+
+// Form types
+export interface GoalInput {
+  title: string;
+  description: string;
 }
 
-export interface ApiResponse {
-  response?: string;
-  response_messages?: Array<{
-    role: string;
-    parts: Array<{ text: string }>;
-  }>;
-  message?: string;
-  content?: string | { parts: Array<{ text: string }> };
-  text?: string;
-  data?: any;
-}
-
-// Environment and deployment types
-export type DeploymentType = 'local' | 'agent_engine' | 'cloud_run';
-
-export type EnvironmentType = 'development' | 'production' | 'preview';
-
-export interface EndpointConfig {
-  baseUrl: string;
-  endpoints: {
-    createSession: (userId: string, sessionId: string) => string;
-    sendMessage: (userId: string, sessionId: string) => string;
-    health: string;
-  };
-  deploymentType: DeploymentType;
-  environment: EnvironmentType;
-}
-
-// UI State types
-export type UIState = 'idle' | 'loading' | 'typing' | 'error';
-
-export type ConnectionState = 'connected' | 'connecting' | 'disconnected' | 'error';
-
-export interface AppState {
-  ui: UIState;
-  connection: ConnectionState;
-  session: ChatSession | null;
-  messages: ChatMessage[];
-  isProcessing: boolean;
-}
-
-// Event types
-export type EventType =
-  | 'session-created'
-  | 'session-error'
-  | 'message-sent'
-  | 'message-received'
-  | 'message-error'
-  | 'typing-start'
-  | 'typing-stop'
-  | 'connection-change'
-  | 'connection-error'
-  | 'clear-chat';
-
-export interface EventDetail<T = any> {
-  type: EventType;
-  data: T;
-  timestamp: number;
-}
-
-// Configuration types
-export interface AppConfig {
-  api: {
-    baseUrl: string;
-    timeout: number;
-    retryAttempts: number;
-    retryDelay: number;
-  };
-  ui: {
-    enableLogs: boolean;
-    maxMessageHistory: number;
-    typingIndicatorDelay: number;
-  };
-  deployment: {
-    type: DeploymentType;
-    environment: EnvironmentType;
-  };
-}
-
-// Streaming types
-export interface StreamChunk {
-  content: string;
-  isFirstChunk: boolean;
-  isComplete: boolean;
-  metadata?: Record<string, any>;
-}
-
-export interface StreamProcessingCallbacks {
-  onStart: () => void;
-  onChunk: (chunk: StreamChunk) => void;
-  onComplete: () => void;
-  onError: (error: Error) => void;
-}
-
-// Error types
-export type ErrorType = 'network' | 'api' | 'session' | 'unknown';
-
-export interface AppError {
-  type: ErrorType;
-  message: string;
-  code?: string;
-  details?: Record<string, any>;
-  timestamp: number;
+export interface TaskInput {
+  title: string;
+  description: string;
+  priority: "low" | "medium" | "high";
 }

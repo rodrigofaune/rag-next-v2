@@ -26,24 +26,30 @@ El Agente RAG de Vertex AI te permite:
 Antes de ejecutar el agente, necesitas configurar la autenticación con Google Cloud:
 
 1. **Instala Google Cloud CLI**:
+
    - Visita [Google Cloud SDK](https://cloud.google.com/sdk/docs/install) para instrucciones de instalación según tu sistema operativo
 
    Nota: Por ahora, RAG y ciertos modelos de Gemini no están disponibles en los servidores de Brasil. Se recomienda usar us-central1 por defecto.
 
 2. **Inicializa Google Cloud CLI**:
+
    ```bash
    gcloud init
    ```
+
    Esto te guiará para iniciar sesión y seleccionar tu proyecto.
 
 3. **Configura las Credenciales de Aplicación Predeterminadas**:
+
    ```bash
    gcloud auth application-default login
    ```
+
    Esto abrirá una ventana del navegador para autenticación y almacenará las credenciales en:
    `~/.config/gcloud/application_default_credentials.json`
 
 4. **Verifica la autenticación**:
+
    ```bash
    gcloud auth list
    gcloud config list
@@ -57,23 +63,27 @@ Antes de ejecutar el agente, necesitas configurar la autenticación con Google C
 ## Instalación
 
 1. **Configura un entorno virtual**:
+
    ```bash
-   python -m venv .venv #Si tienes problemas para usar python 12 usa  ~/.pyenv/versions/3.12.3/bin/python -m venv .venv 
+   python -m venv .venv #Si tienes problemas para usar python 12 usa  ~/.pyenv/versions/3.12.3/bin/python -m venv .venv
    source .venv/bin/activate  # En Windows: .venv\Scripts\activate
    ```
 
 2. **Instala las dependencias**:
+
    ```bash
    pip install -r requirements.txt
    ```
 
 3. **Configura las variables de entorno**:
    Copia el archivo `.env.example` a `.env` y configura las variables necesarias:
+
    ```bash
    cp .env.example .env
    ```
-   
+
    Luego edita el archivo `.env` con tus valores:
+
    ```
    GOOGLE_CLOUD_PROJECT="tu-proyecto-id"
    GOOGLE_CLOUD_LOCATION="us-central1"
@@ -83,6 +93,7 @@ Antes de ejecutar el agente, necesitas configurar la autenticación con Google C
    ```
 
    **Nota**: Para usar la funcionalidad de carga masiva desde Google Drive, necesitas:
+
    - `GOOGLE_API_KEY`: Una clave de API de Google con acceso a Google Drive API
    - `DRIVE_FOLDER_ID`: El ID de la carpeta de Google Drive que contiene tus documentos
 
@@ -93,10 +104,11 @@ La forma más fácil de usar el agente es a través de la API FastAPI que incluy
 ### Inicio rápido
 
 1. **Ejecuta el servidor**:
+
    ```bash
    # Usando el script de inicio (recomendado)
    ./start_server.sh
-   
+
    # O directamente con Python
    python server.py
    ```
@@ -109,7 +121,9 @@ La forma más fácil de usar el agente es a través de la API FastAPI que incluy
 ### Endpoints principales
 
 #### POST `/chat`
+
 Endpoint principal para chatear con el agente RAG:
+
 ```bash
 curl -X POST "http://localhost:8000/chat" \
   -H "Content-Type: application/json" \
@@ -121,7 +135,9 @@ curl -X POST "http://localhost:8000/chat" \
 ```
 
 #### GET/POST `/apps/rag_agent/users/{user_id}/sessions/{session_id}`
+
 Compatible con el patrón de URL que mencionaste en tu error:
+
 ```bash
 # GET - Obtener historial de sesión
 curl "http://localhost:8000/apps/rag_agent/users/user_123/sessions/session_456"
@@ -138,29 +154,29 @@ curl -X POST "http://localhost:8000/apps/rag_agent/users/user_123/sessions/sessi
 // Ejemplo básico de uso desde React/JavaScript
 const sendMessage = async (message, userId, sessionId) => {
   try {
-    const response = await fetch('http://localhost:8000/chat', {
-      method: 'POST',
+    const response = await fetch("http://localhost:8000/chat", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         message: message,
         user_id: userId,
-        session_id: sessionId
-      })
+        session_id: sessionId,
+      }),
     });
-    
+
     const data = await response.json();
     return data.response;
   } catch (error) {
-    console.error('Error:', error);
+    console.error("Error:", error);
   }
 };
 
 // Usar la función
 const answer = await sendMessage(
-  "¿Qué documentos tienes disponibles?", 
-  "user_123", 
+  "¿Qué documentos tienes disponibles?",
+  "user_123",
   "session_456"
 );
 ```
@@ -177,38 +193,52 @@ const answer = await sendMessage(
 El agente proporciona la siguiente funcionalidad a través de sus herramientas:
 
 ### 1. Consultar documentos
+
 Te permite hacer preguntas y obtener respuestas de tu corpus de documentos:
+
 - Recupera automáticamente información relevante del corpus especificado
 - Genera respuestas informativas basadas en el contenido recuperado
 
 ### 2. Listar corpora
+
 Muestra todos los corpora de documentos disponibles en tu proyecto:
+
 - Muestra los nombres de los corpora y la información básica
 - Te ayuda a entender qué colecciones de datos están disponibles
 
 ### 3. Crear corpus
+
 Crea un nuevo corpus de documentos vacío:
+
 - Especifica un nombre personalizado para tu corpus
 - Configura el corpus con la configuración recomendada del modelo de embeddings
 - Prepara el corpus para la ingestión de documentos
 
 ### 4. Agregar nuevos datos
+
 Agrega documentos a corpora existentes o crea nuevos:
+
 - Soporta URLs de Google Drive y rutas de GCS (Google Cloud Storage)
 - Crea automáticamente nuevos corpora si no existen
 
 ### 5. Obtener información del corpus
+
 Proporciona información detallada sobre un corpus específico:
+
 - Muestra el conteo de documentos, metadatos de archivos y fecha de creación
 - Útil para entender el contenido y la estructura del corpus
 
 ### 6. Eliminar corpus
+
 Elimina corpora que ya no sean necesarios:
+
 - Requiere confirmación para evitar eliminaciones accidentales
 - Elimina permanentemente el corpus y todos los archivos asociados
 
 ### 7. Carga masiva desde Google Drive
+
 Permite subir documentos masivamente desde una carpeta de Google Drive:
+
 - Explora recursivamente todas las subcarpetas de una carpeta de Google Drive
 - Sube automáticamente todos los documentos encontrados al corpus especificado
 - Soporta vista previa de contenidos antes de la carga
@@ -219,14 +249,17 @@ Permite subir documentos masivamente desde una carpeta de Google Drive:
 Si encuentras problemas:
 
 - **Problemas de autenticación**:
+
   - Ejecuta `gcloud auth application-default login` nuevamente
   - Verifica que tu cuenta de servicio tenga los permisos necesarios
 
 - **Errores de API**:
+
   - Asegúrate de que la API de Vertex AI esté habilitada: `gcloud services enable aiplatform.googleapis.com`
   - Verifica que tu proyecto tenga la facturación habilitada
 
 - **Problemas de cuota**:
+
   - Revisa en la Consola de Google Cloud si tienes limitaciones de cuota
   - Solicita aumentos de cuota si es necesario
 
