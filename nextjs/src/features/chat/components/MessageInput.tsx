@@ -56,7 +56,7 @@ export const MessageInput = forwardRef<HTMLTextAreaElement, MessageInputProps>(
       <div className="space-y-2">
         {/* Character counter (when near limit) */}
         {isNearLimit && (
-          <div className="text-xs text-text-secondary text-right">
+          <div className="text-xs text-slate-400 text-right">
             {characterCount}/{maxLength}
           </div>
         )}
@@ -87,7 +87,7 @@ export const MessageInput = forwardRef<HTMLTextAreaElement, MessageInputProps>(
 
             {/* Placeholder suggestions */}
             {!message && !disabled && (
-              <div className="absolute bottom-2 right-12 text-xs text-text-secondary opacity-75">
+              <div className="absolute bottom-2 right-12 text-xs text-slate-400 opacity-75">
                 Press Enter to send, Shift+Enter for new line
               </div>
             )}
@@ -100,7 +100,7 @@ export const MessageInput = forwardRef<HTMLTextAreaElement, MessageInputProps>(
             className={`btn-primary flex items-center justify-center w-11 h-11 rounded-lg transition-all duration-200 ${
               isSubmitDisabled
                 ? 'opacity-50 cursor-not-allowed'
-                : 'hover:bg-primary-700 hover:scale-105 active:scale-95'
+                : 'hover:bg-blue-700 hover:scale-105 active:scale-95'
             }`}
             title={disabled ? 'Please wait...' : 'Send message (Enter)'}
           >
@@ -154,7 +154,7 @@ interface QuickSuggestionProps {
 const QuickSuggestion: React.FC<QuickSuggestionProps> = ({ text, onClick }) => (
   <button
     onClick={() => onClick(text)}
-    className="text-xs bg-background-tertiary hover:bg-gray-600 text-text-primary px-3 py-1.5 rounded-full transition-colors duration-200 hover:scale-105"
+    className="text-xs bg-slate-700 hover:bg-slate-600 text-slate-100 px-3 py-1.5 rounded-full transition-colors duration-200 hover:scale-105"
   >
     {text}
   </button>

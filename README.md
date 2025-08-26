@@ -37,17 +37,20 @@ Un sistema de chat inteligente que combina un backend de Python con RAG (Retriev
 ### Instalación
 
 1. Clona el repositorio:
+
 ```bash
 git clone git@github.com:rodrigofaune/rag-next-v2.git
 cd rag-next-v2
 ```
 
 2. Configura el backend:
+
 ```bash
 make setup-python
 ```
 
 3. Configura el frontend:
+
 ```bash
 make setup-nextjs
 ```
@@ -55,6 +58,7 @@ make setup-nextjs
 ### Desarrollo
 
 Ejecutar el proyecto completo:
+
 ```bash
 make dev
 ```
@@ -62,11 +66,13 @@ make dev
 O ejecutar cada servicio por separado:
 
 Backend:
+
 ```bash
 make run-python
 ```
 
 Frontend:
+
 ```bash
 make run-nextjs
 ```
@@ -86,6 +92,7 @@ make run-nextjs
 ### Backend (Python)
 
 El backend utiliza FastAPI y está estructurado con:
+
 - **API REST**: Endpoints para chat y sesiones
 - **Motor RAG**: Sistema de recuperación y generación aumentada
 - **Configuración**: Variables de entorno y configuración centralizada
@@ -93,6 +100,7 @@ El backend utiliza FastAPI y está estructurado con:
 ### Frontend (Next.js)
 
 El frontend está construido con:
+
 - **Next.js 14+** con App Router
 - **TypeScript** para tipado estático
 - **Tailwind CSS** para estilos

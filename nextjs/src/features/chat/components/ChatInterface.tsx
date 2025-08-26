@@ -5,13 +5,14 @@ import { MessageList } from './MessageList';
 import { MessageInput } from './MessageInput';
 import { TypingIndicator } from './TypingIndicator';
 import { ConnectionStatus } from './ConnectionStatus';
-import { WelcomeMessage } from './WelcomeMessage';
+import WelcomeScreen from './WelcomeScreen';
 import { ErrorToast } from '@/shared/ui/ErrorToast';
 import { useChatSession } from '../hooks/useChatSession';
 import { useChatMessages } from '../hooks/useChatMessages';
 import { useStreamingApi } from '../hooks/useStreamingApi';
 import { getCurrentDeploymentType } from '@/services/api/handlers';
 import { getEnvironmentConfig } from '@/shared/config/environment';
+import { Building, Users, Wifi, WifiOff, Loader2, Trash2 } from 'lucide-react';
 import type { UIState, ConnectionState, ChatMessage } from '@/types';
 
 const ChatInterface: React.FC = () => {
@@ -20,6 +21,7 @@ const ChatInterface: React.FC = () => {
   const [connectionState, setConnectionState] = useState<ConnectionState>('connecting');
   const [error, setError] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
+  const [userId, setUserId] = useState<string>('CC001'); // Default Contact Center ID
   
   // Refs for performance optimization
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -48,7 +50,7 @@ const ChatInterface: React.FC = () => {
       } catch (error) {
         console.error('Failed to initialize session:', error);
         setConnectionState('error');
-        setError('Failed to connect to the chat service. Please refresh the page.');
+        setError('Error al conectar con el servicio de chat. Por favor recarga la página.');
       }
     };
 
@@ -74,7 +76,7 @@ const ChatInterface: React.FC = () => {
     }
 
     if (!session) {
-      setError('No active session. Please refresh the page.');
+      setError('No hay sesión activa. Por favor recarga la página.');
       return;
     }
 
@@ -171,7 +173,7 @@ const ChatInterface: React.FC = () => {
 
   // Handle clear chat
   const handleClearChat = useCallback(() => {
-    if (window.confirm('Are you sure you want to clear the chat? This action cannot be undone.')) {
+    if (window.confirm('¿Estás seguro de que quieres limpiar el chat? Esta acción no se puede deshacer.')) {
       clearMessages();
       clearSession();
       setError(null);
@@ -184,8 +186,8 @@ const ChatInterface: React.FC = () => {
     setConnectionState(newState);
     
     if (newState === 'error') {
-      setError('Connection lost. Please check your internet connection.');
-    } else if (newState === 'connected' && error?.includes('Connection lost')) {
+      setError('Conexión perdida. Por favor verifica tu conexión a internet.');
+    } else if (newState === 'connected' && error?.includes('Conexión perdida')) {
       setError(null);
     }
   }, [error]);
@@ -195,28 +197,52 @@ const ChatInterface: React.FC = () => {
   const isInputDisabled = uiState === 'loading' || uiState === 'typing' || connectionState === 'error';
 
   return (
-    <div className="h-full flex flex-col bg-background-primary">
-      {/* Header */}
-      <header className="flex-shrink-0 border-b border-gray-700 p-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-semibold text-text-primary">RAG Chat v2</h1>
-            <p className="text-sm text-text-secondary mt-1">
-              Deployment: {deploymentType} | Environment: {envConfig.environment}
-            </p>
+    <div className="h-full flex flex-col bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      {/* Professional Header */}
+      <header className="flex-shrink-0 bg-gradient-to-r from-slate-800 to-slate-900 border-b border-slate-700/50 shadow-xl">
+        <div className="flex items-center justify-between p-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+              <Building className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+                Asistente RAG - Contact Center
+              </h1>
+              <p className="text-slate-300 text-sm flex items-center gap-2 mt-1">
+                <Users className="h-4 w-4" />
+                Usuario: {userId} | {deploymentType} | {envConfig.environment}
+              </p>
+            </div>
           </div>
           <div className="flex items-center space-x-4">
-            <ConnectionStatus 
-              state={connectionState} 
-              onStateChange={handleConnectionChange}
-            />
+            {/* Connection Status */}
+            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-700/50">
+              {connectionState === 'connected' ? (
+                <>
+                  <Wifi className="h-4 w-4 text-emerald-400" />
+                  <span className="text-emerald-400 text-sm font-medium">Conectado</span>
+                </>
+              ) : connectionState === 'connecting' ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin text-amber-400" />
+                  <span className="text-amber-400 text-sm font-medium">Conectando...</span>
+                </>
+              ) : (
+                <>
+                  <WifiOff className="h-4 w-4 text-red-400" />
+                  <span className="text-red-400 text-sm font-medium">Desconectado</span>
+                </>
+              )}
+            </div>
             {hasMessages && (
               <button
                 onClick={handleClearChat}
-                className="btn-secondary text-sm"
+                className="flex items-center gap-2 px-4 py-2 bg-red-600/20 hover:bg-red-600/30 border border-red-600/50 hover:border-red-600/70 rounded-lg transition-all duration-200 text-red-400 hover:text-red-300 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isProcessing}
               >
-                Clear Chat
+                <Trash2 className="h-4 w-4" />
+                Limpiar Chat
               </button>
             )}
           </div>
@@ -229,30 +255,30 @@ const ChatInterface: React.FC = () => {
           {hasMessages ? (
             <MessageList messages={messages} isStreaming={isTyping} />
           ) : (
-            <WelcomeMessage onSuggestionClick={handleMessageSubmit} />
+            <WelcomeScreen onSuggestionClick={handleMessageSubmit} />
           )}
           <div ref={messagesEndRef} />
         </div>
 
         {/* Typing indicator */}
         {isTyping && (
-          <div className="flex-shrink-0 px-4 py-2">
+          <div className="flex-shrink-0 px-6 py-3">
             <TypingIndicator />
           </div>
         )}
 
-        {/* Input area */}
-        <div className="flex-shrink-0 border-t border-gray-700 p-4">
+        {/* Professional Input area */}
+        <div className="flex-shrink-0 bg-gradient-to-r from-slate-800 to-slate-900 border-t border-slate-700/50 p-6">
           <MessageInput
             ref={inputRef}
             onSubmit={handleMessageSubmit}
             disabled={isInputDisabled}
             placeholder={
               connectionState === 'error' 
-                ? 'Connection error - please check your connection'
+                ? '❌ Error de conexión - verifica tu conexión a internet'
                 : isTyping 
-                  ? 'AI is typing...' 
-                  : 'Type your message here...'
+                  ? '🤖 El asistente está escribiendo...' 
+                  : '💬 Escribe tu consulta sobre procedimientos bancarios...'
             }
           />
         </div>
